@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mosel Code Pro</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/go.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/rust.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/swift.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/ruby.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #1e40af;
+            --accent-color: #60a5fa;
+            --sidebar-width: 280px;
+            --editor-font-size: 16px;
+            --editor-tab-size: 4;
+        }
+        
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            -webkit-font-smoothing: antialiased; 
+            -moz-osx-font-smoothing: grayscale; 
+            overflow: hidden;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        .dark ::-webkit-scrollbar-thumb { background-color: #4a5568; border-radius: 20px; }
+        .light ::-webkit-scrollbar-thumb { background-color: #cbd5e0; border-radius: 20px; }
+        
+        .editor-container { 
+            position: relative; 
+            height: 100%; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .editor-wrapper {
+            display: flex;
+            flex-grow: 1;
+            position: relative;
+        }
+        
+        .minimap {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            width: 150px;
+            height: calc(100% - 20px);
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 6px;
+            overflow: hidden;
+            z-index: 5;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: scale(0.2);
+            transform-origin: bottom right;
+        }
+        
+        #editor {
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            width: 100%; 
+            height: 100%;
+            padding: 1rem; 
+            border: none; 
+            background-color: transparent; 
+            color: transparent;
+            caret-color: white; 
+            resize: none; 
+            outline: none; 
+            font-family: 'Fira Code', 'Courier New', monospace;
+            line-height: 1.6; 
+            white-space: pre; 
+            overflow: auto;
+            font-size: var(--editor-font-size);
+            tab-size: var(--editor-tab-size);
+            -moz-tab-size: var(--editor-tab-size);
+        }
+        
+        #highlighting { 
+            position: relative; 
+            height: 100%; 
+            pointer-events: none; 
+            overflow: hidden;
+            font-size: var(--editor-font-size);
+        }
+        
+        #highlighting-content { 
+            padding: 1rem; 
+            margin: 0; 
+            font-family: 'Fira Code', 'Courier New', monospace; 
+            line-height: 1.6;
+            tab-size: var(--editor-tab-size);
+            -moz-tab-size: var(--editor-tab-size);
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(75, 85, 99, 0.3);
+            transition: transform 0.3s ease;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar.collapsed {
+            transform: translateX(100%);
+        }
+        
+        .sidebar-toggle {
+            position: absolute;
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 8px 0 0 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 11;
+            box-shadow: -4px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-container {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        .tab-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .file-tab {
+            padding: 8px 16px;
+            background: rgba(30, 41, 59, 0.5);
+            border-left: 1px solid rgba(75, 85, 99, 0.3);
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .file-tab:hover {
+            background: rgba(55, 65, 81, 0.7);
+        }
+        
+        .file-tab.active {
+            background: rgba(59, 130, 246, 0.3);
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 4px;
+            padding: 8px;
+            background: rgba(30, 41, 59, 0.5);
+            border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+            flex-wrap: wrap;
+        }
+        
+        .toolbar-btn {
+            padding: 6px 10px;
+            background: rgba(55, 65, 81, 0.5);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .toolbar-btn:hover {
+            background: rgba(75, 85, 99, 0.7);
+        }
+        
+        .toolbar-btn.active {
+            background: var(--primary-color);
+        }
+        
+        .file-tree {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .file-item:hover {
+            background: rgba(55, 65, 81, 0.5);
+        }
+        
+        .file-item.active {
+            background: rgba(59, 130, 246, 0.3);
+        }
+        
+        .folder-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .folder-item:hover {
+            background: rgba(55, 65, 81, 0.5);
+        }
+        
+        .folder-contents {
+            margin-right: 20px;
+            border-right: 1px dashed rgba(75, 85, 99, 0.3);
+            padding-right: 10px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 10px;
+            background: rgba(30, 41, 59, 0.7);
+            font-size: 12px;
+            color: rgba(209, 213, 219, 0.8);
+            border-top: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        .search-replace-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 10px;
+            width: 300px;
+            z-index: 20;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+        
+        .search-replace-container.active {
+            display: block;
+        }
+        
+        .console-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: rgba(17, 24, 39, 0.9);
+            border-top: 1px solid rgba(75, 85, 99, 0.3);
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 15;
+        }
+        
+        .console-container.active {
+            transform: translateY(0);
+        }
+        
+        .console-header {
+            padding: 8px 10px;
+            background: rgba(30, 41, 59, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .console-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .console-input {
+            display: flex;
+            padding: 8px;
+            border-top: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        .console-input input {
+            flex-grow: 1;
+            background: rgba(55, 65, 81, 0.5);
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            color: white;
+            font-family: 'Fira Code', 'Courier New', monospace;
+        }
+        
+        .split-view {
+            display: flex;
+            height: 100%;
+        }
+        
+        .split-view .editor-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        .split-view .editor-container:first-child {
+            border-left: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        .toast { 
+            animation: fadeInOut 5s ease-in-out forwards; 
+        }
+        
+        @keyframes fadeInOut { 
+            0%, 100% { opacity: 0; transform: translateY(20px); } 
+            10%, 90% { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .file-item.dragging { 
+            opacity: 0.5; 
+            background: #3b82f6; 
+        }
+        
+        .mic-active { 
+            animation: pulse 1.5s infinite; 
+        }
+        
+        @keyframes pulse { 
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
+        }
+        
+        .autocomplete-dropdown {
+            position: absolute;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 30;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .autocomplete-dropdown.active {
+            display: block;
+        }
+        
+        .autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .autocomplete-item:hover, .autocomplete-item.active {
+            background: rgba(59, 130, 246, 0.3);
+        }
+        
+        .autocomplete-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+        
+        .autocomplete-type {
+            margin-right: auto;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="dark bg-gray-900 text-white transition-colors duration-300 flex flex-col min-h-screen">
+
+    <div id="app" class="flex flex-col flex-grow h-screen">
+        <!-- Header -->
+        <header class="bg-gray-800 border-b border-gray-700 p-2 flex justify-between items-center shadow-md flex-shrink-0">
+            <div class="flex items-center gap-3">
+                <i data-lucide="code-xml" class="text-sky-400"></i>
+                <h1 class="text-xl font-bold text-gray-100">Mosel Code Pro</h1>
+            </div>
+            <div class="flex items-center gap-2 md:gap-4">
+                 <button id="command-palette-btn" title="لوحة الأوامر (Ctrl+Shift+P)" class="p-2 rounded-md hover:bg-gray-700 transition-colors"><i data-lucide="terminal" class="w-5 h-5 text-gray-300"></i></button>
+                 <button id="search-btn" title="بحث واستبدال (Ctrl+F)" class="p-2 rounded-md hover:bg-gray-700 transition-colors"><i data-lucide="search" class="w-5 h-5 text-gray-300"></i></button>
+                 <button id="console-btn" title="عرض وحدة التحكم" class="p-2 rounded-md hover:bg-gray-700 transition-colors"><i data-lucide="terminal-square" class="w-5 h-5 text-gray-300"></i></button>
+                 <button id="split-view-btn" title="عرض مقسم" class="p-2 rounded-md hover:bg-gray-700 transition-colors"><i data-lucide="columns" class="w-5 h-5 text-gray-300"></i></button>
+                 <button id="settings-btn" title="الإعدادات" class="p-2 rounded-md hover:bg-gray-700 transition-colors"><i data-lucide="settings" class="w-5 h-5 text-gray-300"></i></button>
+                 <button id="fullscreen-btn" title="وضع ملء الشاشة" class="p-2 rounded-md hover:bg-gray-700 transition-colors"><i data-lucide="maximize" class="w-5 h-5 text-gray-300"></i></button>
+                 <button id="theme-toggle" title="تغيير المظهر" class="p-2 rounded-md hover:bg-gray-700 transition-colors">
+                    <i data-lucide="sun" class="w-5 h-5 text-yellow-400 block dark:hidden"></i>
+                    <i data-lucide="moon" class="w-5 h-5 text-sky-400 hidden dark:block"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex flex-grow overflow-hidden">
+            <!-- File Manager Sidebar -->
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-toggle">
+                    <i data-lucide="chevron-right" id="sidebar-toggle-icon"></i>
+                </div>
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold">المستكشف</h2>
+                        <div class="flex gap-1">
+                            <button id="add-folder-btn" class="p-1.5 rounded-md bg-gray-700 hover:bg-gray-600 transition-colors" title="إضافة مجلد جديد"><i data-lucide="folder-plus" class="w-4 h-4"></i></button>
+                            <button id="add-file-btn" class="p-1.5 rounded-md bg-sky-600 hover:bg-sky-500 transition-colors" title="إضافة ملف جديد (Ctrl+N)"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <div id="file-tree" class="file-tree"></div>
+                </div>
+            </aside>
+
+            <!-- Editor Section -->
+            <section id="editor-section" class="flex-grow flex flex-col bg-gray-900/80">
+                <div id="welcome-message" class="flex flex-col items-center justify-center h-full text-center text-gray-500">
+                    <i data-lucide="file-code-2" class="w-24 h-24 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">مرحباً بك في Mosel Code Pro</h3>
+                    <p>ابدأ بإضافة ملف جديد للبدء في كتابة الكود.</p>
+                    <div class="mt-6 flex gap-3">
+                        <button id="welcome-new-file-btn" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded-md transition-colors">إنشاء ملف جديد</button>
+                        <button id="welcome-open-file-btn" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md transition-colors">فتح ملف</button>
+                    </div>
+                </div>
+                
+                <div id="main-editor-area" class="hidden flex-grow flex flex-col">
+                    <!-- Tabs -->
+                    <div id="tabs-container" class="tab-container"></div>
+                    
+                    <!-- Toolbar -->
+                    <div class="toolbar">
+                        <div class="flex gap-1">
+                            <button id="undo-btn" class="toolbar-btn" title="تراجع (Ctrl+Z)"><i data-lucide="undo" class="w-4 h-4"></i></button>
+                            <button id="redo-btn" class="toolbar-btn" title="إعادة (Ctrl+Y)"><i data-lucide="redo" class="w-4 h-4"></i></button>
+                            <div class="w-px bg-gray-600 mx-1"></div>
+                            <button id="cut-btn" class="toolbar-btn" title="قص (Ctrl+X)"><i data-lucide="scissors" class="w-4 h-4"></i></button>
+                            <button id="copy-btn" class="toolbar-btn" title="نسخ (Ctrl+C)"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                            <button id="paste-btn" class="toolbar-btn" title="لصق (Ctrl+V)"><i data-lucide="clipboard" class="w-4 h-4"></i></button>
+                            <div class="w-px bg-gray-600 mx-1"></div>
+                            <button id="format-code-btn" class="toolbar-btn" title="تنسيق الكود (Shift+Alt+F)"><i data-lucide="align-left" class="w-4 h-4"></i></button>
+                            <button id="comment-btn" class="toolbar-btn" title="تعليق/إلغاء تعليق (Ctrl+/)"><i data-lucide="message-square" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="flex gap-1 mr-auto">
+                            <button id="voice-input-btn" class="toolbar-btn" title="الكتابة بالصوت (English)"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                            <button id="preview-code-btn" class="toolbar-btn" title="معاينة الكود"><i data-lucide="eye" class="w-4 h-5 text-green-400"></i></button>
+                        </div>
+                    </div>
+                    
+                    <!-- Editor Container -->
+                    <div id="editor-container" class="editor-wrapper">
+                        <div class="editor-container">
+                            <textarea id="editor" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+                            <div id="highlighting">
+                                <pre><code id="highlighting-content" class="h-full"></code></pre>
+                            </div>
+                            <div class="minimap" id="minimap">
+                                <pre><code id="minimap-content"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Bar -->
+                    <div class="status-bar">
+                        <div id="editor-stats">
+                            <span>سطر: 1, عمود: 1</span>
+                            <span class="mx-2">|</span>
+                            <span>السطور: 0</span>
+                            <span class="mx-2">|</span>
+                            <span>الأحرف: 0</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="cursor-position">UTF-8</span>
+                            <span id="file-language">JavaScript</span>
+                            <button id="download-zip-btn" class="flex items-center gap-1 px-3 py-1 rounded-md bg-green-600 hover:bg-green-500 text-white text-sm transition-colors disabled:bg-gray-500 disabled:cursor-not-allowed">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>تحميل ZIP</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Console -->
+                <div id="console-container" class="console-container">
+                    <div class="console-header">
+                        <h3 class="font-medium">وحدة التحكم</h3>
+                        <button id="console-close-btn" class="p-1 rounded-md hover:bg-gray-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div id="console-content" class="console-content"></div>
+                    <div class="console-input">
+                        <input type="text" id="console-input" placeholder="اكتب أمر هنا...">
+                        <button id="console-run-btn" class="px-3 py-1 bg-sky-600 hover:bg-sky-500 rounded-md mr-2">تشغيل</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-center p-2 text-gray-500 text-xs border-t border-gray-700 flex-shrink-0">
+        <p lang="en" dir="ltr">&copy; 2025 Web Mosel Inc. All Rights Reserved. Mosel Code Pro v2.0</p>
+    </footer>
+
+    <!-- Modals and Overlays -->
+    <!-- Search/Replace Modal -->
+    <div id="search-replace-container" class="search-replace-container">
+        <div class="mb-3">
+            <label class="block text-sm mb-1">بحث</label>
+            <div class="flex">
+                <input type="text" id="search-input" class="flex-grow bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <div class="flex gap-1 mr-2">
+                    <button id="search-prev-btn" class="p-2 bg-gray-700 hover:bg-gray-600 rounded-md"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                    <button id="search-next-btn" class="p-2 bg-gray-700 hover:bg-gray-600 rounded-md"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="block text-sm mb-1">استبدال</label>
+            <input type="text" id="replace-input" class="w-full bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div class="flex justify-between">
+            <div class="flex gap-1">
+                <button id="replace-btn" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 rounded-md text-sm">استبدال</button>
+                <button id="replace-all-btn" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 rounded-md text-sm">استبدال الكل</button>
+            </div>
+            <button id="search-close-btn" class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-md text-sm">إغلاق</button>
+        </div>
+    </div>
+    
+    <!-- Code Preview Modal -->
+    <div id="preview-modal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col">
+            <header class="flex justify-between items-center p-3 border-b border-gray-700 cursor-move" id="preview-modal-header">
+                <h2 class="text-lg font-bold">معاينة الكود</h2>
+                <button id="close-preview-modal" class="p-1 rounded-full hover:bg-gray-700"><i data-lucide="x"></i></button>
+            </header>
+            <main class="flex-grow bg-white">
+                <iframe id="preview-iframe" class="w-full h-full border-0"></iframe>
+            </main>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-2xl w-full max-w-md">
+            <header class="flex justify-between items-center p-4 border-b border-gray-700">
+                <h2 class="text-xl font-bold">الإعدادات</h2>
+                <button id="close-settings-modal" class="p-1 rounded-full hover:bg-gray-700"><i data-lucide="x"></i></button>
+            </header>
+            <main class="p-6 space-y-4">
+                <div>
+                    <h3 class="font-medium mb-2">المحرر</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="font-size-input">حجم الخط (px)</label>
+                            <input type="number" id="font-size-input" min="10" max="30" class="bg-gray-700 border border-gray-600 rounded-md px-2 py-1 w-20 text-center">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label for="tab-size-input">حجم مسافة الجدولة</label>
+                            <input type="number" id="tab-size-input" min="2" max="8" class="bg-gray-700 border border-gray-600 rounded-md px-2 py-1 w-20 text-center">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label for="line-wrap-input">التفاف النص</label>
+                            <input type="checkbox" id="line-wrap-input" class="bg-gray-700 border border-gray-600 rounded">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label for="minimap-input">إظهار الخريطة المصغرة</label>
+                            <input type="checkbox" id="minimap-input" class="bg-gray-700 border border-gray-600 rounded">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-medium mb-2">المظهر</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="theme-select">سمة الألوان</label>
+                            <select id="theme-select" class="bg-gray-700 border border-gray-600 rounded-md px-2 py-1 w-32">
+                                <option value="dark">داكن</option>
+                                <option value="light">فاتح</option>
+                                <option value="blue">أزرق</option>
+                                <option value="green">أخضر</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-medium mb-2">الميزات المتقدمة</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="autocomplete-input">الإكمال التلقائي للكود</label>
+                            <input type="checkbox" id="autocomplete-input" class="bg-gray-700 border border-gray-600 rounded">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label for="autoformat-input">التنسيق التلقائي عند الحفظ</label>
+                            <input type="checkbox" id="autoformat-input" class="bg-gray-700 border border-gray-600 rounded">
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <div class="p-4 border-t border-gray-700 flex justify-end">
+                <button id="save-settings-btn" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 rounded-md">حفظ</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Command Palette -->
+    <div id="command-palette-modal" class="fixed inset-0 bg-black/70 flex justify-center pt-20 p-4 z-50 hidden">
+        <div class="bg-gray-800 rounded-lg shadow-2xl w-full max-w-xl flex flex-col max-h-[60vh]">
+            <header class="p-2">
+                <input type="text" id="command-palette-input" placeholder="ابحث عن أمر..." class="w-full bg-gray-700 border-0 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </header>
+            <main id="command-palette-results" class="flex-grow overflow-y-auto p-2"></main>
+        </div>
+    </div>
+
+    <!-- Autocomplete Dropdown -->
+    <div id="autocomplete-dropdown" class="autocomplete-dropdown"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[100] space-y-2"></div>
+
+    <script>
+    // --- SCRIPT START ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- STATE & CONFIG ---
+        let files = [];
+        let folders = [];
+        let activeFileId = null;
+        let settings = { 
+            fontSize: 16, 
+            tabSize: 4, 
+            lineWrap: false, 
+            minimap: true,
+            theme: 'dark',
+            autocomplete: true,
+            autoformat: true
+        };
+        let editorHistory = [];
+        let historyIndex = -1;
+        const MAX_FILES = 50;
+        const MAX_HISTORY_SIZE = 100;
+        
+        const languageMap = {
+            'javascript':{ext:'js',name:'JavaScript',icon:'braces', keywords: ['function', 'var', 'let', 'const', 'if', 'else', 'for', 'while', 'return', 'class', 'new', 'this']},
+            'typescript':{ext:'ts',name:'TypeScript',icon:'file-json', keywords: ['function', 'var', 'let', 'const', 'if', 'else', 'for', 'while', 'return', 'class', 'new', 'this', 'interface', 'type']},
+            'python':{ext:'py',name:'Python',icon:'file-json', keywords: ['def', 'if', 'else', 'for', 'while', 'return', 'class', 'import', 'from', 'as', 'try', 'except']},
+            'html':{ext:'html',name:'HTML',icon:'file-code', keywords: ['div', 'span', 'p', 'a', 'img', 'h1', 'h2', 'h3', 'html', 'head', 'body', 'script', 'style']},
+            'css':{ext:'css',name:'CSS',icon:'file-code-2', keywords: ['color', 'background', 'margin', 'padding', 'width', 'height', 'display', 'position', 'font-size']},
+            'java':{ext:'java',name:'Java',icon:'file-json', keywords: ['public', 'class', 'void', 'static', 'if', 'else', 'for', 'while', 'return', 'new', 'this', 'import']},
+            'cpp':{ext:'cpp',name:'C++',icon:'file-json', keywords: ['int', 'void', 'if', 'else', 'for', 'while', 'return', 'class', 'new', 'this', 'public', 'private']},
+            'csharp':{ext:'cs',name:'C#',icon:'file-json', keywords: ['public', 'class', 'void', 'static', 'if', 'else', 'for', 'while', 'return', 'new', 'this', 'using']},
+            'php':{ext:'php',name:'PHP',icon:'file-code', keywords: ['function', 'if', 'else', 'for', 'while', 'return', 'class', 'new', 'this', 'public', 'private']},
+            'sql':{ext:'sql',name:'SQL',icon:'database', keywords: ['SELECT', 'FROM', 'WHERE', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'JOIN', 'INNER']},
+            'json':{ext:'json',name:'JSON',icon:'file-json-2', keywords: []},
+            'markdown':{ext:'md',name:'Markdown',icon:'file-text', keywords: ['#', '##', '###', '####', '**', '__', '*', '_', '[', ']', '(', ')']},
+            'xml':{ext:'xml',name:'XML',icon:'file-cog', keywords: ['<', '>', '</', '<?', '?>']},
+            'go':{ext:'go',name:'Go',icon:'file-code', keywords: ['func', 'if', 'else', 'for', 'range', 'return', 'var', 'const', 'type', 'struct', 'import']},
+            'rust':{ext:'rs',name:'Rust',icon:'file-code', keywords: ['fn', 'let', 'mut', 'if', 'else', 'for', 'while', 'return', 'struct', 'enum', 'impl']},
+            'swift':{ext:'swift',name:'Swift',icon:'file-code', keywords: ['func', 'if', 'else', 'for', 'while', 'return', 'class', 'struct', 'enum', 'var', 'let']},
+            'kotlin':{ext:'kt',name:'Kotlin',icon:'file-code', keywords: ['fun', 'if', 'else', 'for', 'while', 'return', 'class', 'object', 'val', 'var']},
+            'ruby':{ext:'rb',name:'Ruby',icon:'file-code', keywords: ['def', 'if', 'else', 'for', 'while', 'return', 'class', 'module', 'begin', 'end']},
+            'bash':{ext:'sh',name:'Bash',icon:'terminal', keywords: ['if', 'then', 'else', 'fi', 'for', 'do', 'done', 'while', 'function', 'return']},
+            'dockerfile':{ext:'dockerfile',name:'Docker',icon:'box', keywords: ['FROM', 'RUN', 'CMD', 'LABEL', 'EXPOSE', 'ENV', 'ADD', 'COPY', 'ENTRYPOINT', 'VOLUME']},
+            'yaml':{ext:'yaml',name:'YAML',icon:'file-code', keywords: []}
+        };
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+        // --- DOM ELEMENTS ---
+        const getEl = (id) => document.getElementById(id);
+        const editor = getEl('editor'); 
+        const highlighting = getEl('highlighting'); 
+        const highlightingContent = getEl('highlighting-content');
+        const minimap = getEl('minimap');
+        const minimapContent = getEl('minimap-content');
+        const fileTree = getEl('file-tree');
+        const tabsContainer = getEl('tabs-container');
+        const fileNameInput = getEl('file-name-input'); 
+        const languageSelect = getEl('language-select');
+        const welcomeMessage = getEl('welcome-message'); 
+        const mainEditorArea = getEl('main-editor-area');
+        const addFileBtn = getEl('add-file-btn'); 
+        const addFolderBtn = getEl('add-folder-btn');
+        const downloadZipBtn = getEl('download-zip-btn');
+        const toastContainer = getEl('toast-container'); 
+        const previewModal = getEl('preview-modal');
+        const voiceInputBtn = getEl('voice-input-btn'); 
+        const themeToggle = getEl('theme-toggle'); 
+        const editorStats = getEl('editor-stats');
+        const searchReplaceContainer = getEl('search-replace-container');
+        const searchInput = getEl('search-input');
+        const replaceInput = getEl('replace-input');
+        const consoleContainer = getEl('console-container');
+        const consoleContent = getEl('console-content');
+        const consoleInput = getEl('console-input');
+        const autocompleteDropdown = getEl('autocomplete-dropdown');
+        const sidebar = getEl('sidebar');
+        const sidebarToggleIcon = getEl('sidebar-toggle-icon');
+
+        // --- CORE FUNCTIONS ---
+        function initialize() {
+            loadState();
+            applySettings();
+            setupEventListeners();
+            renderFileTree();
+            updateUI();
+            lucide.createIcons();
+            
+            if (localStorage.getItem('theme') === 'light') { 
+                document.body.classList.replace('dark', 'light'); 
+                updateTheme(false); 
+            }
+            
+            // Initialize console
+            consoleContent.innerHTML = '<div class="text-green-400">وحدة التحكم جاهزة للاستخدام.</div>';
+        }
+        
+        function saveState() {
+            localStorage.setItem('moselCodeFiles', JSON.stringify(files));
+            localStorage.setItem('moselCodeFolders', JSON.stringify(folders));
+            localStorage.setItem('moselCodeActiveId', activeFileId);
+            localStorage.setItem('moselCodeSettings', JSON.stringify(settings));
+        }
+
+        function loadState() {
+            files = JSON.parse(localStorage.getItem('moselCodeFiles') || '[]');
+            folders = JSON.parse(localStorage.getItem('moselCodeFolders') || '[]');
+            activeFileId = localStorage.getItem('moselCodeActiveId');
+            settings = { ...settings, ...JSON.parse(localStorage.getItem('moselCodeSettings') || '{}') };
+            if (activeFileId && !files.some(f => f.id === activeFileId)) activeFileId = null;
+        }
+
+        // --- UI & RENDERING ---
+        function showToast(message, type = 'success') {
+            const colors = { success: 'bg-green-600', error: 'bg-red-600', info: 'bg-sky-600', warning: 'bg-yellow-600' };
+            const icon = { success: 'check-circle', error: 'alert-circle', info: 'info', warning: 'alert-triangle' };
+            const toast = document.createElement('div');
+            toast.className = `toast flex items-center gap-3 text-white text-sm font-semibold px-4 py-3 rounded-md shadow-lg ${colors[type]}`;
+            toast.innerHTML = `<i data-lucide="${icon[type]}"></i><p>${message}</p>`;
+            toastContainer.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        function renderFileTree() {
+            fileTree.innerHTML = '';
+            
+            // Render folders
+            folders.forEach(folder => {
+                const folderEl = document.createElement('div');
+                folderEl.className = 'mb-1';
+                
+                const folderHeader = document.createElement('div');
+                folderHeader.className = 'folder-item';
+                folderHeader.dataset.id = folder.id;
+                folderHeader.innerHTML = `
+                    <i data-lucide="chevron-${folder.expanded ? 'down' : 'right'}" class="w-4 h-4 transition-transform"></i>
+                    <i data-lucide="folder" class="w-4 h-4 text-yellow-400"></i>
+                    <span class="truncate">${folder.name}</span>
+                    <div class="ml-auto flex gap-1 opacity-0 hover:opacity-100">
+                        <button class="add-file-to-folder p-1 rounded hover:bg-gray-700" data-folder-id="${folder.id}">
+                            <i data-lucide="plus" class="w-3 h-3"></i>
+                        </button>
+                        <button class="delete-folder p-1 rounded hover:bg-red-500/50" data-folder-id="${folder.id}">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+                
+                folderEl.appendChild(folderHeader);
+                
+                if (folder.expanded) {
+                    const folderContents = document.createElement('div');
+                    folderContents.className = 'folder-contents';
+                    
+                    // Render files in this folder
+                    files.filter(f => f.folderId === folder.id).forEach(file => {
+                        const fileEl = createFileElement(file);
+                        folderContents.appendChild(fileEl);
+                    });
+                    
+                    folderEl.appendChild(folderContents);
+                }
+                
+                fileTree.appendChild(folderEl);
+            });
+            
+            // Render root files (files not in any folder)
+            files.filter(f => !f.folderId).forEach(file => {
+                const fileEl = createFileElement(file);
+                fileTree.appendChild(fileEl);
+            });
+            
+            lucide.createIcons();
+            updateUI();
+        }
+        
+        function createFileElement(file) {
+            const isActive = file.id === activeFileId;
+            const fileItem = document.createElement('div');
+            fileItem.className = `file-item ${isActive ? 'active' : ''}`;
+            fileItem.dataset.id = file.id;
+            fileItem.draggable = true;
+            
+            const langInfo = languageMap[file.language] || { ext: 'txt', icon: 'file' };
+            fileItem.innerHTML = `
+                <i data-lucide="${langInfo.icon}" class="w-4 h-4 flex-shrink-0"></i>
+                <span class="truncate" title="${file.name}.${langInfo.ext}">${file.name}.${langInfo.ext}</span>
+                <div class="ml-auto flex gap-1 opacity-0 hover:opacity-100">
+                    <button class="rename-file p-1 rounded hover:bg-gray-700" data-file-id="${file.id}">
+                        <i data-lucide="edit" class="w-3 h-3"></i>
+                    </button>
+                    <button class="delete-file p-1 rounded hover:bg-red-500/50" data-file-id="${file.id}">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `;
+            
+            return fileItem;
+        }
+        
+        function renderTabs() {
+            tabsContainer.innerHTML = '';
+            
+            files.forEach(file => {
+                const isActive = file.id === activeFileId;
+                const tab = document.createElement('div');
+                tab.className = `file-tab ${isActive ? 'active' : ''}`;
+                tab.dataset.id = file.id;
+                
+                const langInfo = languageMap[file.language] || { ext: 'txt', icon: 'file' };
+                tab.innerHTML = `
+                    <i data-lucide="${langInfo.icon}" class="w-4 h-4"></i>
+                    <span class="truncate">${file.name}.${langInfo.ext}</span>
+                    <button class="close-tab p-0.5 rounded hover:bg-gray-700" data-file-id="${file.id}">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                `;
+                
+                tabsContainer.appendChild(tab);
+            });
+            
+            lucide.createIcons();
+        }
+        
+        function updateUI() {
+            const hasActiveFile = activeFileId && files.length > 0;
+            welcomeMessage.classList.toggle('hidden', hasActiveFile);
+            mainEditorArea.classList.toggle('hidden', !hasActiveFile);
+            
+            if (hasActiveFile) {
+                renderTabs();
+                const activeFile = getActiveFile();
+                if(activeFile) {
+                    if(editor.value !== activeFile.content) {
+                        editor.value = activeFile.content;
+                        updateHighlighting(activeFile.content, activeFile.language);
+                        updateMinimap(activeFile.content);
+                    }
+                    updateEditorStats();
+                }
+            }
+        }
+        
+        function updateHighlighting(text, language) {
+            highlightingContent.innerHTML = text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "\n";
+            highlightingContent.className = `language-${language}`;
+            try { 
+                hljs.highlightElement(highlightingContent); 
+            } catch (e) { 
+                console.error("Highlight.js error:", e); 
+            }
+        }
+        
+        function updateMinimap(text) {
+            if (!settings.minimap) {
+                minimap.style.display = 'none';
+                return;
+            }
+            
+            minimap.style.display = 'block';
+            minimapContent.innerHTML = text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "\n";
+            minimapContent.className = `language-${getActiveFile()?.language || 'javascript'}`;
+            try { 
+                hljs.highlightElement(minimapContent); 
+            } catch (e) { 
+                console.error("Highlight.js error:", e); 
+            }
+        }
+        
+        function updateEditorStats() {
+            const cursorPos = editor.selectionStart;
+            const textBeforeCursor = editor.value.substring(0, cursorPos);
+            const lines = textBeforeCursor.split('\n');
+            const currentLine = lines.length;
+            const currentColumn = lines[lines.length - 1].length + 1;
+            
+            const totalLines = editor.value.split('\n').length;
+            const totalChars = editor.value.length;
+            
+            editorStats.innerHTML = `
+                <span>سطر: ${currentLine}, عمود: ${currentColumn}</span>
+                <span class="mx-2">|</span>
+                <span>السطور: ${totalLines}</span>
+                <span class="mx-2">|</span>
+                <span>الأحرف: ${totalChars}</span>
+            `;
+            
+            getEl('cursor-position').textContent = `UTF-8`;
+            getEl('file-language').textContent = getActiveFile() ? languageMap[getActiveFile().language].name : 'JavaScript';
+        }
+        
+        function updateTheme(isDark) {
+            const theme = getEl('theme-select').value;
+            getEl('hljs-theme').href = `https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-${isDark ? 'dark' : 'light'}.min.css`;
+            editor.style.caretColor = isDark ? 'white' : 'black';
+            
+            // Apply custom themes
+            if (theme === 'blue') {
+                document.documentElement.style.setProperty('--primary-color', '#3b82f6');
+                document.documentElement.style.setProperty('--secondary-color', '#1e40af');
+                document.documentElement.style.setProperty('--accent-color', '#60a5fa');
+            } else if (theme === 'green') {
+                document.documentElement.style.setProperty('--primary-color', '#10b981');
+                document.documentElement.style.setProperty('--secondary-color', '#047857');
+                document.documentElement.style.setProperty('--accent-color', '#34d399');
+            } else {
+                document.documentElement.style.setProperty('--primary-color', '#3b82f6');
+                document.documentElement.style.setProperty('--secondary-color', '#1e40af');
+                document.documentElement.style.setProperty('--accent-color', '#60a5fa');
+            }
+        }
+
+        // --- FILE MANAGEMENT ---
+        const getActiveFile = () => files.find(f => f.id === activeFileId);
+
+        function addFile(folderId = null) {
+            if (files.length >= MAX_FILES) { 
+                showToast(`لقد وصلت للحد الأقصى للملفات (${MAX_FILES})`, 'error'); 
+                return; 
+            }
+            
+            const newFile = { 
+                id: `file_${Date.now()}`, 
+                name: `ملف_${files.length + 1}`, 
+                language: 'javascript', 
+                content: `// مرحباً بك في Mosel Code Pro\nconsole.log("Hello, World!");`,
+                folderId: folderId
+            };
+            
+            files.push(newFile);
+            activateFile(newFile.id);
+            showToast('تم إنشاء ملف جديد', 'success');
+            
+            // If adding to a folder, make sure it's expanded
+            if (folderId) {
+                const folder = folders.find(f => f.id === folderId);
+                if (folder) folder.expanded = true;
+            }
+            
+            renderFileTree();
+        }
+        
+        function addFolder() {
+            const newFolder = {
+                id: `folder_${Date.now()}`,
+                name: `مجلد_${folders.length + 1}`,
+                expanded: false
+            };
+            
+            folders.push(newFolder);
+            renderFileTree();
+            showToast('تم إنشاء مجلد جديد', 'success');
+        }
+
+        function deleteFile(fileId) {
+            const fileIndex = files.findIndex(f => f.id === fileId);
+            if (fileIndex === -1) return;
+            
+            const fileName = files[fileIndex].name;
+            files.splice(fileIndex, 1);
+            
+            if (activeFileId === fileId) {
+                activeFileId = files.length > 0 ? files[Math.max(0, fileIndex - 1)].id : null;
+            }
+            
+            activateFile(activeFileId);
+            showToast(`تم حذف الملف "${fileName}"`, 'success');
+        }
+        
+        function deleteFolder(folderId) {
+            const folderIndex = folders.findIndex(f => f.id === folderId);
+            if (folderIndex === -1) return;
+            
+            // First, remove the folder
+            const folderName = folders[folderIndex].name;
+            folders.splice(folderIndex, 1);
+            
+            // Then, move all files in this folder to root
+            files.forEach(file => {
+                if (file.folderId === folderId) {
+                    file.folderId = null;
+                }
+            });
+            
+            // If the active file was in this folder, keep it active
+            renderFileTree();
+            showToast(`تم حذف المجلد "${folderName}"`, 'success');
+        }
+
+        function activateFile(fileId) {
+            activeFileId = fileId;
+            renderFileTree();
+            saveState();
+        }
+        
+        function renameFile(fileId, newName) {
+            const file = files.find(f => f.id === fileId);
+            if (file) {
+                file.name = newName;
+                renderFileTree();
+                saveState();
+                showToast('تم تغيير اسم الملف', 'success');
+            }
+        }
+        
+        function renameFolder(folderId, newName) {
+            const folder = folders.find(f => f.id === folderId);
+            if (folder) {
+                folder.name = newName;
+                renderFileTree();
+                saveState();
+                showToast('تم تغيير اسم المجلد', 'success');
+            }
+        }
+        
+        function toggleFolder(folderId) {
+            const folder = folders.find(f => f.id === folderId);
+            if (folder) {
+                folder.expanded = !folder.expanded;
+                renderFileTree();
+            }
+        }
+        
+        // --- EDITOR FEATURES ---
+        function saveToHistory() {
+            const content = editor.value;
+            
+            // If we're in the middle of history, remove everything after current position
+            if (historyIndex < editorHistory.length - 1) {
+                editorHistory = editorHistory.slice(0, historyIndex + 1);
+            }
+            
+            // Add new state to history
+            editorHistory.push(content);
+            
+            // Limit history size
+            if (editorHistory.length > MAX_HISTORY_SIZE) {
+                editorHistory.shift();
+            } else {
+                historyIndex++;
+            }
+        }
+        
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                editor.value = editorHistory[historyIndex];
+                updateHighlighting(editor.value, getActiveFile()?.language || 'javascript');
+                updateMinimap(editor.value);
+                updateEditorStats();
+            }
+        }
+        
+        function redo() {
+            if (historyIndex < editorHistory.length - 1) {
+                historyIndex++;
+                editor.value = editorHistory[historyIndex];
+                updateHighlighting(editor.value, getActiveFile()?.language || 'javascript');
+                updateMinimap(editor.value);
+                updateEditorStats();
+            }
+        }
+        
+        function formatCode() {
+            const activeFile = getActiveFile();
+            if (!activeFile) return;
+            
+            // Simple formatter for JavaScript
+            if (activeFile.language === 'javascript') {
+                try {
+                    // This is a very basic formatter - in a real app you'd use a proper formatter
+                    let formatted = activeFile.content
+                        .replace(/;/g, ';\n')
+                        .replace(/{/g, ' {\n  ')
+                        .replace(/}/g, '\n}')
+                        .replace(/\n\s*\n/g, '\n');
+                    
+                    editor.value = formatted;
+                    activeFile.content = formatted;
+                    updateHighlighting(formatted, activeFile.language);
+                    updateMinimap(formatted);
+                    saveState();
+                    showToast('تم تنسيق الكود', 'success');
+                } catch (e) {
+                    showToast('فشل تنسيق الكود', 'error');
+                }
+            } else {
+                showToast('التنسيق متاح حالياً لـ JavaScript فقط', 'warning');
+            }
+        }
+        
+        function toggleComment() {
+            const activeFile = getActiveFile();
+            if (!activeFile) return;
+            
+            const selectionStart = editor.selectionStart;
+            const selectionEnd = editor.selectionEnd;
+            const selectedText = editor.value.substring(selectionStart, selectionEnd);
+            
+            if (!selectedText) return;
+            
+            let newText;
+            
+            if (activeFile.language === 'javascript' || activeFile.language === 'typescript' || activeFile.language === 'java') {
+                // Check if the selection is already commented
+                if (selectedText.includes('//')) {
+                    // Uncomment - remove // from the beginning of each line
+                    newText = selectedText.replace(/^\s*\/\/\s?/gm, '');
+                } else {
+                    // Comment - add // to the beginning of each line
+                    newText = selectedText.replace(/^/gm, '// ');
+                }
+            } else if (activeFile.language === 'html' || activeFile.language === 'xml') {
+                // Check if the selection is already commented
+                if (selectedText.includes('<!--') && selectedText.includes('-->')) {
+                    // Uncomment - remove HTML comments
+                    newText = selectedText.replace(/<!--\s*|\s*-->/g, '');
+                } else {
+                    // Comment - add HTML comments
+                    newText = `<!-- ${selectedText} -->`;
+                }
+            } else if (activeFile.language === 'css') {
+                // Check if the selection is already commented
+                if (selectedText.includes('/*') && selectedText.includes('*/')) {
+                    // Uncomment - remove CSS comments
+                    newText = selectedText.replace(/\/\*\s*|\s*\*\//g, '');
+                } else {
+                    // Comment - add CSS comments
+                    newText = `/* ${selectedText} */`;
+                }
+            } else {
+                showToast('التعليق غير مدعوم لهذه اللغة', 'warning');
+                return;
+            }
+            
+            // Replace the selected text with the new text
+            editor.value = editor.value.substring(0, selectionStart) + newText + editor.value.substring(selectionEnd);
+            
+            // Update the cursor position
+            editor.selectionStart = selectionStart;
+            editor.selectionEnd = selectionStart + newText.length;
+            
+            // Update the file content
+            activeFile.content = editor.value;
+            
+            // Update highlighting
+            updateHighlighting(editor.value, activeFile.language);
+            updateMinimap(editor.value);
+            
+            saveState();
+        }
+        
+        function handleSearch() {
+            const searchTerm = searchInput.value;
+            if (!searchTerm) return;
+            
+            const content = editor.value;
+            const regex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+            const matches = [];
+            let match;
+            
+            while ((match = regex.exec(content)) !== null) {
+                matches.push({
+                    index: match.index,
+                    length: match[0].length
+                });
+            }
+            
+            if (matches.length > 0) {
+                showToast(`تم العثور على ${matches.length} نتيجة`, 'success');
+            } else {
+                showToast('لم يتم العثور على نتائج', 'warning');
+            }
+        }
+        
+        function handleReplace() {
+            const searchTerm = searchInput.value;
+            const replaceTerm = replaceInput.value;
+            
+            if (!searchTerm) {
+                showToast('أدخل كلمة البحث', 'warning');
+                return;
+            }
+            
+            const content = editor.value;
+            const regex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+            const newContent = content.replace(regex, replaceTerm);
+            
+            if (content !== newContent) {
+                editor.value = newContent;
+                const activeFile = getActiveFile();
+                if (activeFile) {
+                    activeFile.content = newContent;
+                    updateHighlighting(newContent, activeFile.language);
+                    updateMinimap(newContent);
+                    saveState();
+                }
+                showToast('تم استبدال النص', 'success');
+            } else {
+                showToast('لم يتم العثور على نص لاستبداله', 'warning');
+            }
+        }
+        
+        function handleReplaceAll() {
+            const searchTerm = searchInput.value;
+            const replaceTerm = replaceInput.value;
+            
+            if (!searchTerm) {
+                showToast('أدخل كلمة البحث', 'warning');
+                return;
+            }
+            
+            const content = editor.value;
+            const regex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+            const newContent = content.replace(regex, replaceTerm);
+            
+            if (content !== newContent) {
+                editor.value = newContent;
+                const activeFile = getActiveFile();
+                if (activeFile) {
+                    activeFile.content = newContent;
+                    updateHighlighting(newContent, activeFile.language);
+                    updateMinimap(newContent);
+                    saveState();
+                }
+                
+                // Count the number of replacements
+                const originalMatches = (content.match(regex) || []).length;
+                showToast(`تم استبدال ${originalMatches} نتيجة`, 'success');
+            } else {
+                showToast('لم يتم العثور على نص لاستبداله', 'warning');
+            }
+        }
+        
+        function showAutocomplete() {
+            if (!settings.autocomplete) return;
+            
+            const cursorPos = editor.selectionStart;
+            const textBeforeCursor = editor.value.substring(0, cursorPos);
+            const currentLine = textBeforeCursor.split('\n').pop();
+            
+            // Get the last word
+            const wordMatch = currentLine.match(/[a-zA-Z0-9_$]*$/);
+            if (!wordMatch || wordMatch[0].length < 2) return;
+            
+            const word = wordMatch[0];
+            const activeFile = getActiveFile();
+            if (!activeFile) return;
+            
+            const langInfo = languageMap[activeFile.language];
+            if (!langInfo) return;
+            
+            // Filter keywords that start with the current word
+            const suggestions = langInfo.keywords
+                .filter(keyword => keyword.toLowerCase().startsWith(word.toLowerCase()))
+                .map(keyword => ({
+                    text: keyword,
+                    type: 'keyword',
+                    icon: 'tag'
+                }));
+            
+            if (suggestions.length === 0) return;
+            
+            // Show autocomplete dropdown
+            autocompleteDropdown.innerHTML = '';
+            suggestions.forEach((suggestion, index) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                if (index === 0) item.classList.add('active');
+                
+                item.innerHTML = `
+                    <i data-lucide="${suggestion.icon}" class="autocomplete-icon"></i>
+                    <span>${suggestion.text}</span>
+                    <span class="autocomplete-type">${suggestion.type}</span>
+                `;
+                
+                item.addEventListener('click', () => {
+                    // Replace the current word with the suggestion
+                    const startPos = cursorPos - word.length;
+                    const endPos = cursorPos;
+                    
+                    editor.value = editor.value.substring(0, startPos) + suggestion.text + editor.value.substring(endPos);
+                    editor.selectionStart = editor.selectionEnd = startPos + suggestion.text.length;
+                    
+                    // Update highlighting
+                    const activeFile = getActiveFile();
+                    if (activeFile) {
+                        activeFile.content = editor.value;
+                        updateHighlighting(editor.value, activeFile.language);
+                        updateMinimap(editor.value);
+                        saveState();
+                    }
+                    
+                    // Hide autocomplete
+                    autocompleteDropdown.classList.remove('active');
+                });
+                
+                autocompleteDropdown.appendChild(item);
+            });
+            
+            // Position the dropdown
+            const editorRect = editor.getBoundingClientRect();
+            const lineHeight = parseInt(getComputedStyle(editor).lineHeight);
+            const lineIndex = textBeforeCursor.split('\n').length - 1;
+            
+            autocompleteDropdown.style.top = `${editorRect.top + lineIndex * lineHeight + 20}px`;
+            autocompleteDropdown.style.left = `${editorRect.left + (currentLine.length - word.length) * 10}px`;
+            autocompleteDropdown.classList.add('active');
+            
+            lucide.createIcons();
+        }
+        
+        function hideAutocomplete() {
+            autocompleteDropdown.classList.remove('active');
+        }
+        
+        function runConsoleCommand() {
+            const command = consoleInput.value.trim();
+            if (!command) return;
+            
+            // Add command to console
+            const commandEl = document.createElement('div');
+            commandEl.className = 'mb-1';
+            commandEl.innerHTML = `<span class="text-blue-400">$</span> ${command}`;
+            consoleContent.appendChild(commandEl);
+            
+            try {
+                // This is a simple console implementation
+                // In a real app, you would have a proper JavaScript interpreter
+                let result;
+                
+                if (command === 'clear') {
+                    consoleContent.innerHTML = '<div class="text-green-400">وحدة التحكم تم مسحها.</div>';
+                    consoleInput.value = '';
+                    return;
+                } else if (command === 'help') {
+                    result = 'الأوامر المتاحة: clear, help, print, files, folders';
+                } else if (command.startsWith('print ')) {
+                    result = command.substring(6);
+                } else if (command === 'files') {
+                    result = `الملفات المفتوحة: ${files.map(f => f.name).join(', ')}`;
+                } else if (command === 'folders') {
+                    result = `المجلدات: ${folders.map(f => f.name).join(', ')}`;
+                } else {
+                    result = `الأمر غير معروف: ${command}. اكتب "help" للمساعدة.`;
+                }
+                
+                // Add result to console
+                const resultEl = document.createElement('div');
+                resultEl.className = 'mb-1';
+                resultEl.innerHTML = `<span class="text-green-400">></span> ${result}`;
+                consoleContent.appendChild(resultEl);
+            } catch (error) {
+                // Add error to console
+                const errorEl = document.createElement('div');
+                errorEl.className = 'mb-1 text-red-400';
+                errorEl.innerHTML = `<span class="text-red-400">خطأ:</span> ${error.message}`;
+                consoleContent.appendChild(errorEl);
+            }
+            
+            // Clear input and scroll to bottom
+            consoleInput.value = '';
+            consoleContent.scrollTop = consoleContent.scrollHeight;
+        }
+        
+        // --- NEW FEATURES ---
+        function handlePreview() {
+            const file = getActiveFile();
+            if (!file) return;
+            const previewIframe = getEl('preview-iframe');
+            if (file.language === 'html') {
+                const blob = new Blob([file.content], { type: 'text/html' });
+                previewIframe.src = URL.createObjectURL(blob);
+            } else {
+                previewIframe.srcdoc = `<div style="font-family: sans-serif; padding: 20px; direction: rtl;"><h1>معاينة غير متاحة</h1><p>المعاينة المباشرة متاحة فقط لملفات HTML.</p></div>`;
+            }
+            previewModal.classList.remove('hidden');
+        }
+        
+        function handleVoiceInput() {
+            if (!recognition) { 
+                showToast('متصفحك لا يدعم الإدخال الصوتي', 'error'); 
+                return; 
+            }
+            
+            const icon = voiceInputBtn.querySelector('i');
+            voiceInputBtn.classList.add('mic-active');
+            icon.setAttribute('data-lucide', 'mic-off'); 
+            lucide.createIcons();
+            
+            recognition.lang = 'en-US';
+            recognition.start();
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const start = editor.selectionStart;
+                editor.value = editor.value.substring(0, start) + transcript + editor.value.substring(editor.selectionEnd);
+                editor.selectionStart = editor.selectionEnd = start + transcript.length;
+                editor.dispatchEvent(new Event('input'));
+            };
+            
+            recognition.onend = () => {
+                voiceInputBtn.classList.remove('mic-active');
+                icon.setAttribute('data-lucide', 'mic'); 
+                lucide.createIcons();
+            };
+        }
+        
+        function toggleSplitView() {
+            const editorContainer = getEl('editor-container');
+            
+            if (editorContainer.classList.contains('split-view')) {
+                // Remove split view
+                editorContainer.innerHTML = `
+                    <div class="editor-container">
+                        <textarea id="editor" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+                        <div id="highlighting">
+                            <pre><code id="highlighting-content" class="h-full"></code></pre>
+                        </div>
+                        <div class="minimap" id="minimap">
+                            <pre><code id="minimap-content"></code></pre>
+                        </div>
+                    </div>
+                `;
+                
+                // Re-get the editor elements
+                const newEditor = getEl('editor');
+                const newHighlighting = getEl('highlighting');
+                const newHighlightingContent = getEl('highlighting-content');
+                const newMinimap = getEl('minimap');
+                const newMinimapContent = getEl('minimap-content');
+                
+                // Copy over the current content
+                newEditor.value = editor.value;
+                
+                // Re-attach event listeners
+                setupEditorEventListeners();
+                
+                showToast('تم إيقاف العرض المقسم', 'info');
+            } else {
+                // Add split view
+                editorContainer.innerHTML = `
+                    <div class="split-view">
+                        <div class="editor-container">
+                            <textarea id="editor" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+                            <div id="highlighting">
+                                <pre><code id="highlighting-content" class="h-full"></code></pre>
+                            </div>
+                            <div class="minimap" id="minimap">
+                                <pre><code id="minimap-content"></code></pre>
+                            </div>
+                        </div>
+                        <div class="editor-container">
+                            <textarea id="editor2" wrap="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+                            <div id="highlighting2">
+                                <pre><code id="highlighting-content2" class="h-full"></code></pre>
+                            </div>
+                            <div class="minimap" id="minimap2">
+                                <pre><code id="minimap-content2"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Re-get the editor elements
+                const newEditor = getEl('editor');
+                const newEditor2 = getEl('editor2');
+                
+                // Copy over the current content to both editors
+                const activeFile = getActiveFile();
+                if (activeFile) {
+                    newEditor.value = activeFile.content;
+                    newEditor2.value = activeFile.content;
+                }
+                
+                // Re-attach event listeners
+                setupEditorEventListeners();
+                
+                showToast('تم تفعيل العرض المقسم', 'info');
+            }
+        }
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                sidebarToggleIcon.setAttribute('data-lucide', 'chevron-left');
+            } else {
+                sidebarToggleIcon.setAttribute('data-lucide', 'chevron-right');
+            }
+            
+            lucide.createIcons();
+        }
+        
+        function toggleConsole() {
+            consoleContainer.classList.toggle('active');
+        }
+        
+        function applySettings() {
+            const style = document.documentElement.style;
+            style.setProperty('--editor-font-size', `${settings.fontSize}px`);
+            style.setProperty('--editor-tab-size', settings.tabSize);
+            
+            editor.style.fontSize = highlightingContent.style.fontSize = `${settings.fontSize}px`;
+            editor.style.tabSize = editor.style.mozTabSize = highlightingContent.style.tabSize = highlightingContent.style.mozTabSize = settings.tabSize;
+            
+            editor.style.whiteSpace = settings.lineWrap ? 'pre-wrap' : 'pre';
+            
+            minimap.style.display = settings.minimap ? 'block' : 'none';
+            
+            getEl('font-size-input').value = settings.fontSize;
+            getEl('tab-size-input').value = settings.tabSize;
+            getEl('line-wrap-input').checked = settings.lineWrap;
+            getEl('minimap-input').checked = settings.minimap;
+            getEl('autocomplete-input').checked = settings.autocomplete;
+            getEl('autoformat-input').checked = settings.autoformat;
+            getEl('theme-select').value = settings.theme;
+        }
+        
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                getEl('fullscreen-btn').querySelector('i').setAttribute('data-lucide', 'minimize');
+            } else {
+                document.exitFullscreen();
+                getEl('fullscreen-btn').querySelector('i').setAttribute('data-lucide', 'maximize');
+            }
+            lucide.createIcons();
+        }
+
+        // --- EVENT LISTENERS ---
+        function setupEventListeners() {
+            // Header buttons
+            addFileBtn.addEventListener('click', () => addFile());
+            addFolderBtn.addEventListener('click', addFolder);
+            getEl('welcome-new-file-btn').addEventListener('click', () => addFile());
+            downloadZipBtn.addEventListener('click', () => {
+                const zip = new JSZip();
+                files.forEach(f => {
+                    const langInfo = languageMap[f.language] || { ext: 'txt' };
+                    zip.file(`${f.name}.${langInfo.ext}`, f.content);
+                });
+                zip.generateAsync({ type: 'blob' }).then(c => saveAs(c, 'mosel-code-pro.zip'));
+                showToast('جاري تجهيز ملف ZIP...', 'info');
+            });
+
+            // File tree events
+            fileTree.addEventListener('click', e => {
+                const fileItem = e.target.closest('.file-item');
+                const folderItem = e.target.closest('.folder-item');
+                const deleteFileBtn = e.target.closest('.delete-file');
+                const deleteFolderBtn = e.target.closest('.delete-folder');
+                const renameFileBtn = e.target.closest('.rename-file');
+                const addFileToFolderBtn = e.target.closest('.add-file-to-folder');
+                const closeTabBtn = e.target.closest('.close-tab');
+                
+                if (deleteFileBtn) { 
+                    if (confirm('هل أنت متأكد؟')) { 
+                        deleteFile(deleteFileBtn.dataset.fileId); 
+                    } 
+                    return; 
+                }
+                
+                if (deleteFolderBtn) { 
+                    if (confirm('هل أنت متأكد؟ سيتم نقل جميع الملفات إلى المجلد الرئيسي.')) { 
+                        deleteFolder(deleteFolderBtn.dataset.folderId); 
+                    } 
+                    return; 
+                }
+                
+                if (renameFileBtn) {
+                    const file = files.find(f => f.id === renameFileBtn.dataset.fileId);
+                    if (file) {
+                        const newName = prompt('أدخل اسم الملف الجديد:', file.name);
+                        if (newName && newName.trim()) {
+                            renameFile(file.id, newName.trim());
+                        }
+                    }
+                    return;
+                }
+                
+                if (folderItem) { 
+                    toggleFolder(folderItem.dataset.id); 
+                    return; 
+                }
+                
+                if (fileItem) { 
+                    activateFile(fileItem.dataset.id); 
+                    return; 
+                }
+                
+                if (addFileToFolderBtn) {
+                    addFile(addFileToFolderBtn.dataset.folderId);
+                    return;
+                }
+                
+                if (closeTabBtn) {
+                    const file = files.find(f => f.id === closeTabBtn.dataset.fileId);
+                    if (file) {
+                        deleteFile(file.id);
+                    }
+                    return;
+                }
+            });
+            
+            // File Drag & Drop Reordering
+            let draggedItemId = null;
+            fileTree.addEventListener('dragstart', (e) => {
+                const fileItem = e.target.closest('.file-item');
+                if (fileItem) {
+                    draggedItemId = fileItem.dataset.id;
+                    fileItem.classList.add('dragging');
+                }
+            });
+            
+            fileTree.addEventListener('dragover', (e) => { 
+                e.preventDefault(); 
+            });
+            
+            fileTree.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const targetItem = e.target.closest('.file-item');
+                const targetFolder = e.target.closest('.folder-item');
+                
+                if (targetItem && targetItem.dataset.id !== draggedItemId) {
+                    // Reorder files
+                    const fromIndex = files.findIndex(f => f.id === draggedItemId);
+                    const toIndex = files.findIndex(f => f.id === targetItem.dataset.id);
+                    const [movedItem] = files.splice(fromIndex, 1);
+                    files.splice(toIndex, 0, movedItem);
+                    renderFileTree();
+                    saveState();
+                } else if (targetFolder && draggedItemId) {
+                    // Move file to folder
+                    const file = files.find(f => f.id === draggedItemId);
+                    if (file) {
+                        file.folderId = targetFolder.dataset.id;
+                        const folder = folders.find(f => f.id === targetFolder.dataset.id);
+                        if (folder) folder.expanded = true;
+                        renderFileTree();
+                        saveState();
+                        showToast(`تم نقل الملف إلى المجلد "${folder.name}"`, 'success');
+                    }
+                }
+                
+                document.querySelector('.file-item.dragging')?.classList.remove('dragging');
+            });
+            
+            // Sidebar toggle
+            document.querySelector('.sidebar-toggle').addEventListener('click', toggleSidebar);
+            
+            // Setup editor event listeners
+            setupEditorEventListeners();
+            
+            // Search/Replace events
+            getEl('search-btn').addEventListener('click', () => {
+                searchReplaceContainer.classList.add('active');
+                searchInput.focus();
+            });
+            
+            getEl('search-close-btn').addEventListener('click', () => {
+                searchReplaceContainer.classList.remove('active');
+            });
+            
+            searchInput.addEventListener('input', handleSearch);
+            getEl('search-next-btn').addEventListener('click', handleSearch);
+            getEl('search-prev-btn').addEventListener('click', handleSearch);
+            
+            getEl('replace-btn').addEventListener('click', handleReplace);
+            getEl('replace-all-btn').addEventListener('click', handleReplaceAll);
+            
+            // Console events
+            getEl('console-btn').addEventListener('click', toggleConsole);
+            getEl('console-close-btn').addEventListener('click', toggleConsole);
+            getEl('console-run-btn').addEventListener('click', runConsoleCommand);
+            consoleInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    runConsoleCommand();
+                }
+            });
+            
+            // Other buttons
+            getEl('preview-code-btn').addEventListener('click', handlePreview);
+            getEl('close-preview-modal').addEventListener('click', () => previewModal.classList.add('hidden'));
+            voiceInputBtn.addEventListener('click', handleVoiceInput);
+            getEl('fullscreen-btn').addEventListener('click', toggleFullscreen);
+            getEl('split-view-btn').addEventListener('click', toggleSplitView);
+            
+            // Settings Modal
+            getEl('settings-btn').addEventListener('click', () => getEl('settings-modal').classList.remove('hidden'));
+            getEl('close-settings-modal').addEventListener('click', () => getEl('settings-modal').classList.add('hidden'));
+            getEl('save-settings-btn').addEventListener('click', () => {
+                settings.fontSize = parseInt(getEl('font-size-input').value);
+                settings.tabSize = parseInt(getEl('tab-size-input').value);
+                settings.lineWrap = getEl('line-wrap-input').checked;
+                settings.minimap = getEl('minimap-input').checked;
+                settings.autocomplete = getEl('autocomplete-input').checked;
+                settings.autoformat = getEl('autoformat-input').checked;
+                settings.theme = getEl('theme-select').value;
+                
+                applySettings();
+                saveState();
+                getEl('settings-modal').classList.add('hidden');
+                showToast('تم حفظ الإعدادات', 'success');
+            });
+            
+            // Theme toggle
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.body.classList.toggle('dark');
+                document.body.classList.toggle('light', !isDark);
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                updateTheme(isDark);
+            });
+        }
+        
+        function setupEditorEventListeners() {
+            const editor = getEl('editor');
+            if (!editor) return;
+            
+            // Save initial state to history
+            editorHistory = [editor.value];
+            historyIndex = 0;
+            
+            editor.addEventListener('input', () => {
+                const activeFile = getActiveFile();
+                if (activeFile) { 
+                    activeFile.content = editor.value; 
+                    updateHighlighting(activeFile.content, activeFile.language); 
+                    updateMinimap(activeFile.content); 
+                    updateEditorStats(); 
+                    saveToHistory();
+                    saveState(); 
+                }
+            });
+            
+            editor.addEventListener('scroll', () => { 
+                const highlighting = getEl('highlighting');
+                if (highlighting) {
+                    highlighting.scrollTop = editor.scrollTop; 
+                    highlighting.scrollLeft = editor.scrollLeft; 
+                }
+            });
+            
+            editor.addEventListener('keydown', (e) => {
+                // Handle autocomplete
+                if (e.key === ' ' && e.ctrlKey) {
+                    e.preventDefault();
+                    showAutocomplete();
+                } else if (e.key === 'Escape') {
+                    hideAutocomplete();
+                }
+                
+                // Handle tab key for indentation
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    
+                    if (e.shiftKey) {
+                        // Shift+Tab - remove indentation
+                        const start = editor.selectionStart;
+                        const end = editor.selectionEnd;
+                        const text = editor.value;
+                        
+                        // Find the beginning of the current line
+                        const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+                        
+                        // Check if there are spaces or tabs at the beginning
+                        const indentMatch = text.substring(lineStart, start).match(/^[\t ]+/);
+                        if (indentMatch) {
+                            const indentLength = indentMatch[0].length;
+                            const tabSize = settings.tabSize;
+                            
+                            // Remove one tab or tabSize spaces
+                            let removeLength = 0;
+                            if (text.substring(lineStart, lineStart + 1) === '\t') {
+                                removeLength = 1;
+                            } else {
+                                removeLength = Math.min(indentLength, tabSize);
+                            }
+                            
+                            editor.value = text.substring(0, lineStart) + 
+                                           text.substring(lineStart + removeLength, start) + 
+                                           text.substring(end);
+                            
+                            // Adjust cursor position
+                            editor.selectionStart = editor.selectionEnd = start - removeLength;
+                        }
+                    } else {
+                        // Tab - add indentation
+                        const start = editor.selectionStart;
+                        const end = editor.selectionEnd;
+                        const text = editor.value;
+                        
+                        // Insert tab or spaces
+                        const indent = ' '.repeat(settings.tabSize);
+                        
+                        editor.value = text.substring(0, start) + indent + text.substring(end);
+                        
+                        // Move cursor after the indentation
+                        editor.selectionStart = editor.selectionEnd = start + indent.length;
+                    }
+                    
+                    editor.dispatchEvent(new Event('input'));
+                }
+                
+                // Auto-closing brackets
+                const pairs = { '(': ')', '{': '}', '[': ']', '"': '"', "'": "'", '`': '`' };
+                if (pairs[e.key] && !e.shiftKey) {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const end = editor.selectionEnd;
+                    const text = editor.value;
+                    
+                    // Only add closing bracket if there's a selection
+                    if (start !== end) {
+                        editor.value = text.substring(0, start) + e.key + text.substring(start, end) + pairs[e.key] + text.substring(end);
+                        editor.selectionStart = start;
+                        editor.selectionEnd = end + 1;
+                    } else {
+                        editor.value = text.substring(0, start) + e.key + pairs[e.key] + text.substring(end);
+                        editor.selectionStart = editor.selectionEnd = start + 1;
+                    }
+                    
+                    editor.dispatchEvent(new Event('input'));
+                }
+                
+                // Handle Ctrl+Z and Ctrl+Y for undo/redo
+                if (e.ctrlKey && e.key === 'z') {
+                    e.preventDefault();
+                    undo();
+                } else if (e.ctrlKey && e.key === 'y') {
+                    e.preventDefault();
+                    redo();
+                }
+            });
+            
+            editor.addEventListener('keyup', () => {
+                updateEditorStats();
+            });
+            
+            editor.addEventListener('click', () => {
+                hideAutocomplete();
+            });
+            
+            // Toolbar buttons
+            getEl('undo-btn').addEventListener('click', undo);
+            getEl('redo-btn').addEventListener('click', redo);
+            getEl('cut-btn').addEventListener('click', () => {
+                document.execCommand('cut');
+                editor.dispatchEvent(new Event('input'));
+            });
+            getEl('copy-btn').addEventListener('click', () => {
+                document.execCommand('copy');
+            });
+            getEl('paste-btn').addEventListener('click', () => {
+                document.execCommand('paste');
+                editor.dispatchEvent(new Event('input'));
+            });
+            getEl('format-code-btn').addEventListener('click', formatCode);
+            getEl('comment-btn').addEventListener('click', toggleComment);
+        }
+
+        // --- COMMAND PALETTE ---
+        const commands = [
+            { id: 'newFile', name: 'ملف جديد', action: () => addFile(), icon: 'file-plus' },
+            { id: 'newFolder', name: 'مجلد جديد', action: addFolder, icon: 'folder-plus' },
+            { id: 'saveFile', name: 'حفظ الملف', action: () => saveState(), icon: 'save' },
+            { id: 'downloadZip', name: 'تحميل المشروع (ZIP)', action: () => downloadZipBtn.click(), icon: 'download' },
+            { id: 'toggleTheme', name: 'تبديل المظهر', action: () => themeToggle.click(), icon: 'sun' },
+            { id: 'openSettings', name: 'فتح الإعدادات', action: () => getEl('settings-btn').click(), icon: 'settings' },
+            { id: 'search', name: 'بحث', action: () => getEl('search-btn').click(), icon: 'search' },
+            { id: 'replace', name: 'استبدال', action: () => {
+                getEl('search-btn').click();
+                replaceInput.focus();
+            }, icon: 'edit' },
+            { id: 'formatCode', name: 'تنسيق الكود', action: formatCode, icon: 'align-left' },
+            { id: 'toggleComment', name: 'تعليق/إلغاء تعليق', action: toggleComment, icon: 'message-square' },
+            { id: 'preview', name: 'معاينة الكود', action: () => getEl('preview-code-btn').click(), icon: 'eye' },
+            { id: 'toggleConsole', name: 'عرض/إخفاء وحدة التحكم', action: toggleConsole, icon: 'terminal-square' },
+            { id: 'toggleSidebar', name: 'عرض/إخفاء الشريط الجانبي', action: toggleSidebar, icon: 'sidebar' },
+            { id: 'toggleSplitView', name: 'عرض مقسم', action: toggleSplitView, icon: 'columns' },
+            { id: 'fullscreen', name: 'ملء الشاشة', action: toggleFullscreen, icon: 'maximize' },
+        ];
+        
+        const cmdPaletteModal = getEl('command-palette-modal');
+        const cmdPaletteInput = getEl('command-palette-input');
+        const cmdPaletteResults = getEl('command-palette-results');
+        
+        function renderCommands(filter = '') {
+            cmdPaletteResults.innerHTML = '';
+            const filteredCommands = commands.filter(c => 
+                c.name.toLowerCase().includes(filter.toLowerCase()) ||
+                c.id.toLowerCase().includes(filter.toLowerCase())
+            );
+            
+            filteredCommands.forEach((cmd, index) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-3 p-3 rounded-md cursor-pointer hover:bg-sky-600';
+                if (index === 0) item.classList.add('bg-sky-600');
+                
+                item.innerHTML = `
+                    <i data-lucide="${cmd.icon}" class="w-5 h-5 text-gray-400"></i>
+                    <div>
+                        <div>${cmd.name}</div>
+                        <div class="text-xs text-gray-400">${cmd.id}</div>
+                    </div>
+                `;
+                
+                item.onclick = () => { 
+                    cmd.action(); 
+                    cmdPaletteModal.classList.add('hidden'); 
+                };
+                
+                cmdPaletteResults.appendChild(item);
+            });
+            
+            lucide.createIcons();
+        }
+        
+        getEl('command-palette-btn').addEventListener('click', () => {
+            cmdPaletteModal.classList.remove('hidden');
+            renderCommands();
+            cmdPaletteInput.focus();
+            cmdPaletteInput.value = '';
+        });
+        
+        cmdPaletteInput.addEventListener('input', () => renderCommands(cmdPaletteInput.value));
+        cmdPaletteInput.addEventListener('keydown', (e) => {
+            const items = cmdPaletteResults.querySelectorAll('.flex');
+            const activeItem = cmdPaletteResults.querySelector('.bg-sky-600');
+            const activeIndex = Array.from(items).indexOf(activeItem);
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (activeIndex < items.length - 1) {
+                    activeItem.classList.remove('bg-sky-600');
+                    items[activeIndex + 1].classList.add('bg-sky-600');
+                    items[activeIndex + 1].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (activeIndex > 0) {
+                    activeItem.classList.remove('bg-sky-600');
+                    items[activeIndex - 1].classList.add('bg-sky-600');
+                    items[activeIndex - 1].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (activeItem) {
+                    activeItem.click();
+                }
+            }
+        });
+        
+        cmdPaletteModal.addEventListener('click', (e) => { 
+            if (e.target === cmdPaletteModal) cmdPaletteModal.classList.add('hidden'); 
+        });
+
+        // --- KEYBOARD SHORTCUTS ---
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'n') { 
+                e.preventDefault(); 
+                addFile(); 
+            }
+            if (e.ctrlKey && e.key === 'f') { 
+                e.preventDefault(); 
+                getEl('search-btn').click(); 
+            }
+            if (e.ctrlKey && e.key === 'h') { 
+                e.preventDefault(); 
+                getEl('search-btn').click(); 
+                replaceInput.focus(); 
+            }
+            if (e.ctrlKey && e.shiftKey && e.key === 'P') { 
+                e.preventDefault(); 
+                getEl('command-palette-btn').click(); 
+            }
+            if (e.ctrlKey && e.key === '/') { 
+                e.preventDefault(); 
+                toggleComment(); 
+            }
+            if (e.ctrlKey && e.shiftKey && e.key === 'F') { 
+                e.preventDefault(); 
+                formatCode(); 
+            }
+            if (e.ctrlKey && e.key === 's') { 
+                e.preventDefault(); 
+                saveState(); 
+                showToast('تم حفظ التغييرات', 'success'); 
+            }
+            if (e.ctrlKey && e.key === 'o') { 
+                e.preventDefault(); 
+                document.getElementById('welcome-open-file-btn').click(); 
+            }
+        });
+        
+        // --- START THE APP ---
+        initialize();
+    });
+    </script>
+</body>
+</html>
